@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pankaj • Neon Scientific Calculator</title>
+<style>
+  :root{
+    --bg:#06060a;
+    --panel: rgba(255,255,255,0.02);
+    --neon-blue: #29f0ff;
+    --neon-purple: #b45cff;
+    --accent: linear-gradient(90deg,var(--neon-blue),var(--neon-purple));
+    --glass: rgba(255,255,255,0.03);
+    --btn: rgba(255,255,255,0.04);
+    --good: #66ffb3;
+    --danger: #ff6b6b;
+    font-family: 'Segoe UI', Inter, system-ui, -apple-system, Roboto, Arial;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0}
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:
+      radial-gradient(600px 300px at 10% 20%, rgba(180,92,255,0.06), transparent 10%),
+      radial-gradient(600px 300px at 90% 80%, rgba(41,240,255,0.04), transparent 10%),
+      var(--bg);
+    color:#e6f7ff;
+  }
+
+  /* Container */
+  .calc-wrap{
+    width:460px;
+    max-width:96vw;
+    border-radius:14px;
+    padding:18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 40px rgba(0,0,0,0.4) inset;
+    position:relative;
+  }
+
+  /* top badge */
+  .top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .logo{
+    width:50px; height:50px; border-radius:12px;
+    background: var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    color:#041018;font-weight:800;font-size:18px; box-shadow: 0 8px 30px rgba(180,92,255,0.08);
+  }
+  .brand h1{font-size:16px;margin:0}
+  .brand p{margin:0;font-size:12px;color:rgba(230,247,255,0.6)}
+
+  .footer-note{
+    font-size:12px;color:rgba(230,247,255,0.6);
+  }
+
+  /* Display */
+  .display{
+    background: linear-gradient(180deg, rgba(10,15,20,0.45), rgba(10,15,20,0.25));
+    border-radius:10px;
+    padding:12px 14px;
+    min-height:92px;
+    margin-bottom:12px;
+    position:relative;
+    border: 1px solid rgba(41,240,255,0.03);
+  }
+  .mem-tag{position:absolute;left:12px;top:12px;color:#ffd166;font-weight:700;font-size:12px}
+  .prev{color:rgba(220,245,255,0.35);font-size:14px;text-align:right;min-height:18px;word-break:break-all}
+  .curr{font-size:32px;font-weight:800;text-align:right;margin-top:6px;color:#eaffff;word-break:break-all}
+
+  /* Buttons grid */
+  .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  button.key{
+    padding:12px;
+    border-radius:10px;
+    font-weight:800;
+    font-size:15px;
+    background:var(--btn);
+    color:#dff9ff;
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    cursor:pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+    min-height:54px;
+  }
+  button.key:hover{ transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.6) }
+
+  /* variants */
+  .key.op { background: linear-gradient(135deg,var(--neon-blue), rgba(41,240,255,0.06)); color:#041018; box-shadow:0 12px 40px rgba(41,240,255,0.06) }
+  .key.fn { background: linear-gradient(135deg,var(--neon-purple), rgba(180,92,255,0.06)); color:#041018; box-shadow:0 12px 40px rgba(180,92,255,0.06) }
+  .key.eq { background: var(--accent); color:#041018; box-shadow: 0 16px 60px rgba(41,240,255,0.08); }
+  .key.clear { background: linear-gradient(90deg,#ff7b7b,#ffbf7b); color:#041018; }
+  .key.mem { background: linear-gradient(90deg,#6fffbf,#4ef5ea); color:#041018; font-weight:700 }
+
+  .key.zero { grid-column: span 2; }
+
+  /* footer brand */
+  .designed{
+    margin-top:14px;
+    text-align:center;
+    font-size:13px;
+    color:rgba(230,247,255,0.7);
+    padding-top:8px;
+    border-top:1px dashed rgba(255,255,255,0.03);
+  }
+  .designed strong{color:var(--neon-purple)}
+
+  @media (max-width:460px){
+    .designed{font-size:12px}
+    .curr{font-size:26px}
+    button.key{min-height:46px;padding:10px;font-size:14px}
+  }
+</style>
+</head>
+<body>
+  <div class="calc-wrap" role="application" aria-label="Pankaj Neon Scientific Calculator">
+    <div class="top">
+      <div class="brand">
+        <div class="logo">PS</div>
+        <div>
+          <h1>Pankaj Calculator</h1>
+          <p>Neon • Scientific • Fiverr-ready</p>
+        </div>
+      </div>
+      <div class="footer-note">Safe for demos • Customize & sell</div>
+    </div>
+
+    <div class="display" id="display">
+      <div class="mem-tag" id="memTag"></div>
+      <div class="prev" id="previous"></div>
+      <div class="curr" id="current">0</div>
+    </div>
+
+    <div class="keys" id="keys">
+      <!-- memory row -->
+      <button class="key mem" onclick="memoryClear()" title="MC">MC</button>
+      <button class="key mem" onclick="memoryRecall()" title="MR">MR</button>
+      <button class="key mem" onclick="memoryAdd()" title="M+">M+</button>
+      <button class="key mem" onclick="memorySubtract()" title="M-">M-</button>
+      <button class="key clear" onclick="clearAll()" title="AC">AC</button>
+
+      <!-- functions -->
+      <button class="key fn" onclick="insert('sin(')">sin</button>
+      <button class="key fn" onclick="insert('cos(')">cos</button>
+      <button class="key fn" onclick="insert('tan(')">tan</button>
+      <button class="key fn" onclick="insert('log(')">log</button>
+      <button class="key fn" onclick="insert('sqrt(')">√</button>
+
+      <!-- constants & power -->
+      <button class="key fn" onclick="insert('Math.PI')">π</button>
+      <button class="key fn" onclick="insert('Math.E')">e</button>
+      <button class="key op" onclick="insert('^')">x^y</button>
+      <button class="key op" onclick="insert('(')">(</button>
+      <button class="key op" onclick="insert(')')">)</button>
+
+      <!-- numbers -->
+      <button class="key" onclick="insert('7')">7</button>
+      <button class="key" onclick="insert('8')">8</button>
+      <button class="key" onclick="insert('9')">9</button>
+      <button class="key op" onclick="insert('/')">÷</button>
+      <button class="key clear" onclick="deleteLast()">DEL</button>
+
+      <button class="key" onclick="insert('4')">4</button>
+      <button class="key" onclick="insert('5')">5</button>
+      <button class="key" onclick="insert('6')">6</button>
+      <button class="key op" onclick="insert('*')">×</button>
+      <button class="key fn" onclick="factorial()">n!</button>
+
+      <button class="key" onclick="insert('1')">1</button>
+      <button class="key" onclick="insert('2')">2</button>
+      <button class="key" onclick="insert('3')">3</button>
+      <button class="key op" onclick="insert('-')">−</button>
+      <button class="key fn" onclick="percentage()">%</button>
+
+      <button class="key zero" onclick="insert('0')">0</button>
+      <button class="key" onclick="insert('.')">.</button>
+      <button class="key op" onclick="insert('+')">+</button>
+      <button class="key eq" onclick="calculate()" style="grid-column: span 1">=</button>
+    </div>
+
+    <div class="designed">✨ Designed by <strong>Pankaj</strong> | Frontend Developer ✨</div>
+  </div>
+
+<script>
+/* Fiverr-ready safe calculator logic
+   - prepareExpression & whitelist token checks
+   - memory, factorial, percent, keyboard
+*/
+let expr = ""; let prev = ""; let memory = 0;
+const currentEl = document.getElementById('current');
+const previousEl = document.getElementById('previous');
+const memTag = document.getElementById('memTag');
+
+function update(){
+  currentEl.textContent = expr || "0";
+  previousEl.textContent = prev || "";
+  memTag.textContent = memory !== 0 ? 'M: ' + formatNum(memory) : '';
+}
+function formatNum(n){
+  if (!Number.isFinite(n)) return String(n);
+  return (Math.round(n * 1e10) / 1e10).toString();
+}
+
+// safe append preventing invalid sequences
+function insert(s){
+  if (!s) return;
+  const ops = ['+','-','*','/','^'];
+  const last = expr.slice(-1);
+  // prevent two operators
+  if (ops.includes(s) && ops.includes(last) && s !== '-' && last !== '(') {
+    expr = expr.slice(0, -1) + s; update(); return;
+  }
+  // dot rules
+  if (s === '.') {
+    const token = expr.split(/[\+\-\*\/\^\(\)]/).pop();
+    if (token && token.includes('.')) return;
+    if (token === "" && (expr === "" || ops.includes(last) || last === "(")) expr += '0';
+  }
+  // if inserting Math.PI or Math.E after number, add *
+  if (s.startsWith('Math')) {
+    if (/\d|\)/.test(last)) expr += '*';
+    expr += s;
+    update(); return;
+  }
+  expr += s; update();
+}
+
+function clearAll(){ expr = ""; prev = ""; update(); }
+function deleteLast(){ if (expr.length) expr = expr.slice(0,-1); update(); }
+
+// Prepare expression for evaluation
+function prepareExpression(input){
+  let e = input.replace(/\^/g, '**');
+  e = e.replace(/(^|[^a-zA-Z])sin\(/g, '$1Math.sin(');
+  e = e.replace(/(^|[^a-zA-Z])cos\(/g, '$1Math.cos(');
+  e = e.replace(/(^|[^a-zA-Z])tan\(/g, '$1Math.tan(');
+  e = e.replace(/(^|[^a-zA-Z])log\(/g, '$1Math.log10(');
+  e = e.replace(/(^|[^a-zA-Z])sqrt\(/g, '$1Math.sqrt(');
+  return e;
+}
+
+// Whitelist-based safety check
+function isSafe(e){
+  if (/[\{\}\[\];]|=>|process|window|document|localStorage|fetch|XMLHttpRequest|new\s+Function|Function\(/i.test(e)) return false;
+  const allowedWords = ['Math','sin','cos','tan','log10','sqrt','PI','E'];
+  const words = Array.from(e.matchAll(/[A-Za-z_]+/g)).map(m=>m[0]);
+  for (const w of words) if (!allowedWords.includes(w)) return false;
+  // final allowed chars (allow * twice for **)
+  if (!/^[0-9+\-*/().,\s*eEPIMathlogtsqrt]+$/.test(e.replace(/\*\*/g,''))) return false;
+  return true;
+}
+
+function calculate(){
+  if (!expr) return;
+  try {
+    prev = expr + ' =';
+    let prepared = prepareExpression(expr);
+    if (!isSafe(prepared)) throw new Error('Unsafe');
+    const res = Function('"use strict"; return (' + prepared + ')')();
+    if (typeof res === 'number' && !Number.isFinite(res)) throw new Error('Math error');
+    expr = formatNum(res);
+    update();
+  } catch(err){
+    expr = 'Error'; update();
+    setTimeout(()=>{ expr=''; prev=''; update(); }, 1300);
+    console.error('calc error', err);
+  }
+}
+
+function factorial(){
+  try {
+    if (/[\+\-\*\/\^\(\)]/.test(expr)) {
+      const tmp = prepareExpression(expr);
+      if (!isSafe(tmp)) throw new Error('Unsafe');
+      const v = Function('"use strict"; return ('+tmp+')')();
+      computeFact(v);
+    } else {
+      computeFact(Number(expr||'0'));
+    }
+  } catch(e){
+    expr='Error'; update(); setTimeout(()=>{ expr=''; update(); },1200);
+  }
+}
+function computeFact(n){
+  if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) throw new Error('Invalid');
+  let r=1; for (let i=2;i<=n;i++) r*=i;
+  prev = n + '!';
+  expr = String(r);
+  update();
+}
+
+function percentage(){
+  try {
+    if (/[\+\-\*\/\^\(\)]/.test(expr)) {
+      const tmp = prepareExpression(expr);
+      if (!isSafe(tmp)) throw new Error('Unsafe');
+      const v = Function('"use strict"; return ('+tmp+')')();
+      expr = String(v/100);
+    } else {
+      expr = String((Number(expr||'0'))/100);
+    }
+    update();
+  } catch(e){ expr='Error'; update(); setTimeout(()=>{ expr=''; update(); },1200); }
+}
+
+// Memory
+function memoryAdd(){ const v = evalSafe(); if (v!==null) memory += v; update(); }
+function memorySubtract(){ const v = evalSafe(); if (v!==null) memory -= v; update(); }
+function memoryRecall(){ expr = String(memory); update(); }
+function memoryClear(){ memory = 0; update(); }
+
+function evalSafe(){
+  if (!expr) return 0;
+  try {
+    const prep = prepareExpression(expr);
+    if (!isSafe(prep)) throw new Error('Unsafe');
+    const v = Function('"use strict"; return ('+prep+')')();
+    return (typeof v === 'number' && Number.isFinite(v)) ? v : null;
+  } catch(e){ return null; }
+}
+
+// Keyboard support (numbers, operators, Enter, backspace, esc)
+document.addEventListener('keydown',(ev)=>{
+  if (ev.key >= '0' && ev.key <= '9') { insert(ev.key); ev.preventDefault(); }
+  else if (ev.key === '.') { insert('.'); ev.preventDefault(); }
+  else if (['+','-','*','/','^'].includes(ev.key)) { insert(ev.key); ev.preventDefault(); }
+  else if (ev.key === 'Enter') { calculate(); ev.preventDefault(); }
+  else if (ev.key === 'Backspace') { deleteLast(); ev.preventDefault(); }
+  else if (ev.key === 'Escape') { clearAll(); ev.preventDefault(); }
+  else if (ev.key === '%') { percentage(); ev.preventDefault(); }
+  else {
+    const k = ev.key.toLowerCase();
+    if (k === 's') { insert('sin('); ev.preventDefault(); }
+    if (k === 'c') { insert('cos('); ev.preventDefault(); }
+    if (k === 't') { insert('tan('); ev.preventDefault(); }
+    if (k === 'l') { insert('log('); ev.preventDefault(); }
+    if (k === 'r') { insert('sqrt('); ev.preventDefault(); }
+  }
+});
+
+// initialize
+update();
+</script>
+</body>
+</html>
